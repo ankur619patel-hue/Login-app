@@ -21,7 +21,55 @@
     }
   </style>
     </head>
+<button id="mybtn">Namaste kaho</button>
+  <button id="mybtn1"> bijo button</button>
+  <p id="message">  </p>
 
+<p id="message1"></p>
+
+<h2>Ankur APP LOGIN</h2>
+<input type="text" id="nameInput" placeholder="Enter your name">
+<input type="text" id="cityInput" placeholder="Enter your city">
+<button id="greetBtn">LOGIN</button>
+<p id="greeting"></p>
+<script>
+    let naam = 'Ankur';
+  document.getElementById('mybtn').addEventListener('click', function() {
+      let naam = prompt('Tamaru naam shu chhe?');
+if (naam) {
+    document.getElementById('message').textContent = 'Kem chho, ' + naam + '!';
+  } else {
+    document.getElementById('message').textContent = 'Tame naam nathi lakhyu.';
+  }
+   // document.getElementById('message').textContent = 'Namaste ' + naam + '!';
+  });
+ document.getElementById('mybtn1').addEventListener('click', function () {
+    document.getElementById('message1').textContent = 'Tame bijo button dabavyo';
+  });
+ document.getElementById('greetBtn').addEventListener('click', function () {
+  let naam = document.getElementById('nameInput').value;
+  let city = document.getElementById('cityInput').value;
+  if (naam === '') {
+         document.getElementById('greeting').textContent = 'Please enter your name.';
+
+  //  alert('Please enter your name.');
+  } else if (city === '') {
+     document.getElementById('greeting').textContent = 'Please enter your city.';
+
+   // alert('Please enter your city.');
+  } else {
+    document.getElementById('greeting').textContent = 'Namaste ' + naam + ' from ' + city + '!';
+  }
+
+//   if (naam === '' || city === '') {
+//     document.getElementById('greeting').textContent = 'Please fill in all fields.';
+//   } else {
+//     document.getElementById('greeting').textContent = 'Namaste ' + naam + ' from ' + city + '!';
+//   }
+});
+
+
+</script>
 <body>
     <h1>hu ankur chu</h1>
     <p>hu navsari gujarat ma rahu chu.</p>
