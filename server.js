@@ -1,13 +1,19 @@
+require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
+const mysql = require('mysql2/promise');
 const path = require('path');
 
 const app = express();
 const PORT = 3000;
 
-// Demo user
-//const users = { ankur: 'test123' };
-const users = { ankur: 'test123', raj: 'abc123' };
+const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME
+});
+
 app.use(express.urlencoded({ extended: false }));
 app.use(session({
   secret: 'change-this-secret',
@@ -22,16 +28,40 @@ function requireLogin(req, res, next) {
 
 app.get('/', (req, res) => res.redirect('/login.html'));
 
-app.post('/login', (req, res) => {
+app.post('/signup', async (req, res) => {
   const { username, password } = req.body;
-  if (users[username] && users[username] === password) {
+  try {
+    const [rows] = await pool.query('SELECT id FROM users WHERE username = ?', [username]);
+    if (rows.length > 0) {
+      return res.redirect('/signup.html?error=exists');
+    }
+    await pool.query('INSERT INTO users (username, password) VALUES (?, ?)', [username, password]);
     req.session.user = username;
-    return res.redirect('/dashboard.html');
+    res.redirect('/dashboard.html');
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Server error');
   }
-  res.redirect('/login.html?error=1');
 });
 
-// Dashboard fakt login pachi j khule (static serving pehla lakhvu jaruri chhe)
+app.post('/login', async (req, res) => {
+  const { username, password } = req.body;
+  try {
+    const [rows] = await pool.query(
+      'SELECT id FROM users WHERE username = ? AND password = ?',
+      [username, password]
+    );
+    if (rows.length > 0) {
+      req.session.user = username;
+      return res.redirect('/dashboard.html');
+    }
+    res.redirect('/login.html?error=1');
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Server error');
+  }
+});
+
 app.get('/dashboard.html', requireLogin, (req, res) =>
   res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
 
