@@ -5,8 +5,9 @@
   <title>Sign up</title>
   <style>
     body { font-family: Arial; background:lightblue; }
-    form { width:300px; margin:100px auto; padding:25px; background:#fff; border-radius:8px; }
+    form { width:340px; margin:40px auto; padding:25px; background:#fff; border-radius:8px; }
     input, button { width:100%; padding:10px; margin:8px 0; box-sizing:border-box; }
+    input[type="radio"] { width:auto; margin:0 4px 0 12px; }
     button { background:#1F3864; color:#fff; border:none; cursor:pointer; }
     #error { color:red; min-height:20px; }
   </style>
@@ -14,6 +15,16 @@
 <body>
   <form action="/signup" method="post" novalidate>
     <h2>Create account</h2>
+    <input type="text" id="firstName" name="first_name" placeholder="First name">
+    <input type="text" id="middleName" name="middle_name" placeholder="Middle name (optional)">
+    <input type="text" id="surname" name="surname" placeholder="Surname">
+    <input type="text" id="mobile" name="mobile" placeholder="Mobile number (10 digits)">
+    <div>
+      Gender:
+      <label><input type="radio" name="gender" value="Male"> Male</label>
+      <label><input type="radio" name="gender" value="Female"> Female</label>
+      <label><input type="radio" name="gender" value="Other"> Other</label>
+    </div>
     <input type="text" id="username" name="username" placeholder="Username">
     <input type="password" id="password" name="password" placeholder="Password">
     <button type="submit" id="signupBtn">Sign up</button>
@@ -24,15 +35,37 @@
     if (location.search.includes('error=exists')) {
       document.getElementById('error').textContent = 'Username already exists.';
     }
+    if (location.search.includes('error=missing')) {
+      document.getElementById('error').textContent = 'Please fill in all required fields.';
+    }
+
     document.querySelector('form').addEventListener('submit', function (e) {
+      let first = document.getElementById('firstName').value.trim();
+      let surname = document.getElementById('surname').value.trim();
+      let mobile = document.getElementById('mobile').value.trim();
+      let gender = document.querySelector('input[name="gender"]:checked');
       let u = document.getElementById('username').value.trim();
       let p = document.getElementById('password').value;
-      if (u === '') {
+      let error = document.getElementById('error');
+
+      if (first === '') {
         e.preventDefault();
-        document.getElementById('error').textContent = 'Please enter username.';
+        error.textContent = 'Please enter first name.';
+      } else if (surname === '') {
+        e.preventDefault();
+        error.textContent = 'Please enter surname.';
+      } else if (!/^[0-9]{10}$/.test(mobile)) {
+        e.preventDefault();
+        error.textContent = 'Mobile number must be exactly 10 digits.';
+      } else if (!gender) {
+        e.preventDefault();
+        error.textContent = 'Please select gender.';
+      } else if (u === '') {
+        e.preventDefault();
+        error.textContent = 'Please enter username.';
       } else if (p.length < 6) {
         e.preventDefault();
-        document.getElementById('error').textContent = 'Password must be at least 6 characters.';
+        error.textContent = 'Password must be at least 6 characters.';
       }
     });
   </script>

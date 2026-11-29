@@ -29,15 +29,23 @@ function requireLogin(req, res, next) {
 app.get('/', (req, res) => res.redirect('/login.html'));
 
 app.post('/signup', async (req, res) => {
-  const { username, password } = req.body;
+  const { first_name, middle_name, surname, mobile, gender, username, password } = req.body;
+
+  // Browser ni check bypass thai shake, etle server par pan check karo
+  if (!first_name || !surname || !/^[0-9]{10}$/.test(mobile) || !gender || !username || !password) {
+    return res.redirect('/signup.html?error=missing');
+  }
+
   try {
     const [rows] = await pool.query('SELECT id FROM users WHERE username = ?', [username]);
     if (rows.length > 0) {
       return res.redirect('/signup.html?error=exists');
     }
-    await pool.query('INSERT INTO users (username, password) VALUES (?, ?)', [username, password]);
-    req.session.user = username;
-    res.redirect('/dashboard.html');
+    await pool.query(
+      'INSERT INTO users (first_name, middle_name, surname, mobile, gender, username, password) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [first_name.trim(), (middle_name || '').trim() || null, surname.trim(), mobile.trim(), gender, username, password]
+    );
+    res.redirect('/login.html?registered=1');
   } catch (err) {
     console.error(err);
     res.status(500).send('Server error');
