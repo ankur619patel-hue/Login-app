@@ -51,6 +51,28 @@ app.post('/signup', async (req, res) => {
     res.status(500).send('Server error');
   }
 });
+app.post('/forgot', async (req, res) => {
+  const { username, mobile, new_password } = req.body;
+
+  if (!username || !/^[0-9]{10}$/.test(mobile) || !new_password || new_password.length < 6) {
+    return res.redirect('/forgot.html?error=missing');
+  }
+
+  try {
+    const [rows] = await pool.query(
+      'SELECT id FROM users WHERE username = ? AND mobile = ?',
+      [username, mobile]
+    );
+    if (rows.length === 0) {
+      return res.redirect('/forgot.html?error=nomatch');
+    }
+    await pool.query('UPDATE users SET password = ? WHERE username = ?', [new_password, username]);
+    res.redirect('/login.html?reset=1');
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Server error');
+  }
+});
 
 app.post('/login', async (req, res) => {
   const { username, password } = req.body;
@@ -73,8 +95,18 @@ app.post('/login', async (req, res) => {
 app.get('/dashboard.html', requireLogin, (req, res) =>
   res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
 
-app.get('/me', requireLogin, (req, res) => res.json({ user: req.session.user }));
-
+app.get('/me', requireLogin, async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT username, first_name, middle_name, surname, mobile, gender FROM users WHERE username = ?',
+      [req.session.user]
+    );
+    res.json(rows[0] || { username: req.session.user });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
 app.get('/logout', (req, res) =>
   req.session.destroy(() => res.redirect('/login.html')));
 

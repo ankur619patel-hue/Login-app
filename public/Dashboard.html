@@ -16,18 +16,26 @@
     <h2>Dashboard</h2>
     <a id="logout" href="/logout">Logout</a>
   </header>
-  <main>
-    <div class="card">
-      <h3 id="welcome">Welcome!</h3>
-      <p>You are logged in.</p>
-    </div>
-  </main>
-  <script>
-    fetch('/me')
-      .then(r => r.json())
-      .then(d => {
-        document.getElementById('welcome').textContent = 'Welcome, ' + d.user + '!';
-      });
-  </script>
+<main>
+  <div class="card">
+    <h3 id="welcome">Welcome!</h3>
+    <p>Username: <span id="uname"></span></p>
+    <p>Full name: <span id="fullname"></span></p>
+    <p>Mobile: <span id="mobile"></span></p>
+    <p>Gender: <span id="gender"></span></p>
+  </div>
+</main>
+ <script>
+  fetch('/me')
+    .then(r => r.json())
+    .then(d => {
+      let fullName = [d.first_name, d.middle_name, d.surname].filter(Boolean).join(' ');
+      document.getElementById('welcome').textContent = 'Welcome, ' + (d.first_name || d.username) + '!';
+      document.getElementById('uname').textContent = d.username;
+      document.getElementById('fullname').textContent = fullName || '-';
+      document.getElementById('mobile').textContent = d.mobile || '-';
+      document.getElementById('gender').textContent = d.gender || '-';
+    });
+</script>
 </body>
 </html>

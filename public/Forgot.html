@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Forgot password</title>
+  <style>
+    body { font-family: Arial; background:lightblue; }
+    form { width:320px; margin:80px auto; padding:25px; background:#fff; border-radius:8px; }
+    input, button { width:100%; padding:10px; margin:8px 0; box-sizing:border-box; }
+    button { background:#1F3864; color:#fff; border:none; cursor:pointer; }
+    #error { color:red; min-height:20px; }
+  </style>
+</head>
+<body>
+  <form action="/forgot" method="post" novalidate>
+    <h2>Reset password</h2>
+    <input type="text" id="username" name="username" placeholder="Username">
+    <input type="text" id="mobile" name="mobile" placeholder="Registered mobile number">
+    <input type="password" id="newPassword" name="new_password" placeholder="New password">
+    <input type="password" id="confirmPassword" placeholder="Confirm new password">
+    <button type="submit" id="resetBtn">Reset password</button>
+    <p id="error"></p>
+    <a href="/login.html">Back to login</a>
+  </form>
+  <script>
+    if (location.search.includes('error=nomatch')) {
+      document.getElementById('error').textContent = 'Username and mobile number do not match.';
+    }
+    if (location.search.includes('error=missing')) {
+      document.getElementById('error').textContent = 'Please fill in all fields correctly.';
+    }
+
+    document.querySelector('form').addEventListener('submit', function (e) {
+      let u = document.getElementById('username').value.trim();
+      let mobile = document.getElementById('mobile').value.trim();
+      let p = document.getElementById('newPassword').value;
+      let c = document.getElementById('confirmPassword').value;
+      let error = document.getElementById('error');
+
+      if (u === '') {
+        e.preventDefault();
+        error.textContent = 'Please enter username.';
+      } else if (!/^[0-9]{10}$/.test(mobile)) {
+        e.preventDefault();
+        error.textContent = 'Mobile number must be exactly 10 digits.';
+      } else if (p.length < 6) {
+        e.preventDefault();
+        error.textContent = 'Password must be at least 6 characters.';
+      } else if (p !== c) {
+        e.preventDefault();
+        error.textContent = 'Passwords do not match.';
+      }
+    });
+  </script>
+</body>
+</html>
