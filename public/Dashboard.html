@@ -23,7 +23,9 @@
     <nav>
       <button class="tab active" id="tabHome" data-target="homePanel">Home</button>
       <button class="tab" id="tabAbout" data-target="aboutPanel">About Us</button>
+      <button class="tab" id="tabContact" data-target="contactPanel">Contact</button>
       <a id="logout" href="/logout">Logout</a>
+      
     </nav>
   </header>
 
@@ -45,6 +47,17 @@
         <p>Features: sign up, login, dashboard and forgot password.</p>
       </div>
     </div>
+    <div class="panel active" id="homePanel"> ... </div>
+
+  <div class="panel" id="aboutPanel"> ... </div>
+
+  <div class="panel" id="contactPanel">
+    <div class="card">
+      <h3>Contact</h3>
+      <p>Email: ankur@example.com</p>
+      <p>Mobile: 9876543210</p>
+    </div>
+  </div>
   </main>
 
   <script>
